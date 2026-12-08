@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { t, type Lang } from "@/lib/i18n";
 
-export default function Gate({ slug, client }: { slug: string; client: string }) {
+export default function Gate({ slug, client, lang }: { slug: string; client: string; lang?: Lang }) {
+  const L = t(lang);
   const router = useRouter();
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -24,23 +26,23 @@ export default function Gate({ slug, client }: { slug: string; client: string })
         router.refresh();
         return;
       }
-      setError("That password doesn’t match. Please check the one we sent you.");
+      setError(L.wrongPassword);
     } catch {
-      setError("Connection problem. Please try again.");
+      setError(L.connectionError);
     }
     setBusy(false);
   }
 
   return (
-    <main className="gate">
+    <main className="gate" lang={lang ?? "en"}>
       <div className="gate-card">
         <div className="gate-mark">AC</div>
-        <p className="caps muted">Private Gallery</p>
+        <p className="caps muted">{L.privateGallery}</p>
         <h1 className="display">{client}</h1>
         <div className="rule" />
         <form onSubmit={submit}>
           <label htmlFor="pw" className="caps muted" style={{ fontSize: 11 }}>
-            Enter your access password
+            {L.enterPassword}
           </label>
           <input
             id="pw"
@@ -48,19 +50,19 @@ export default function Gate({ slug, client }: { slug: string; client: string })
             autoComplete="current-password"
             autoCapitalize="characters"
             autoFocus
-            placeholder="Password"
+            placeholder={L.passwordPlaceholder}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
           <button className="btn" type="submit" disabled={busy}>
-            {busy ? "Opening…" : "View photographs"}
+            {busy ? L.opening : L.viewPhotographs}
           </button>
           <p className="error" role="alert">{error}</p>
         </form>
         <p className="gate-foot">
           Andrea Capitanacci · Visual Storyteller
           <br />
-          Need help? <a href="mailto:hola@andreacapitanacci.com">hola@andreacapitanacci.com</a>
+          {L.needHelp} <a href="mailto:hola@andreacapitanacci.com">hola@andreacapitanacci.com</a>
         </p>
       </div>
     </main>

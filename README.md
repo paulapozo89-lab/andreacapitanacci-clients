@@ -13,10 +13,11 @@ Proyecto independiente del sitio principal (`andreacapitanacci`): cambios aquí 
 ## Agregar un cliente nuevo
 1. Fotos en `public/g/<slug>/full` (originales JPG), `grid` (WebP ~900 px) y `view` (WebP ~2200 px).
 2. Secciones en `lib/<slug>.json` (mismo formato que `lib/izaguirre.json`).
-3. Entrada en `lib/galleries.ts` y en el mapa `PASSWORD_ENV` de `middleware.ts`.
+3. Entrada en `lib/galleries.ts` (con `lang: "es"` si la galería va en español) y en el mapa `PASSWORD_ENV` de `middleware.ts`.
 4. Variable `GALLERY_PASSWORD_<SLUG>` en Vercel → Settings → Environment Variables.
 
 ## Galerías activas
 | Cliente | URL | Fotos | Entregada |
 |---|---|---|---|
 | Izaguirre Law Firm | /izaguirre | 48 | Nov 2026 |
+| Alan y Lety · Sesión navideña | /alan-lety | 25 | Dic 2026 |

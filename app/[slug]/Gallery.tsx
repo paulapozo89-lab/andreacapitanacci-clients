@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Zip, ZipPassThrough } from "fflate";
 import type { Gallery as G, Photo, Section } from "@/lib/galleries";
+import { t, type Lang } from "@/lib/i18n";
 
 /* ---------- Íconos ---------- */
 const IconDown = () => (
@@ -24,7 +25,7 @@ const IconClose = () => (
 /* ---------- Utilidades ---------- */
 const pad = (n: number) => String(n).padStart(2, "0");
 const mb = (bytes: number) => `${Math.max(1, Math.round(bytes / 1048576))} MB`;
-const zipLabel = (title: string) => title.replace(/[—–]/g, "-").replace(/[^\w\- ]+/g, "").replace(/\s*-\s*/g, "-").replace(/\s+/g, "-");
+const zipLabel = (title: string) => title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[—–]/g, "-").replace(/[^\w\- ]+/g, "").replace(/\s*-\s*/g, "-").replace(/\s+/g, "-");
 
 function saveBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
@@ -61,7 +62,8 @@ async function buildZip(entries: { path: string; url: string }[], onStep: (done:
 }
 
 /* ---------- Miniatura ---------- */
-function Tile({ src, photo, alt, onOpen, download }: { src: string; photo: Photo; alt: string; onOpen: () => void; download: string }) {
+function Tile({ src, photo, alt, onOpen, download, lang }: { src: string; photo: Photo; alt: string; onOpen: () => void; download: string; lang?: Lang }) {
+  const L = t(lang);
   const ref = useRef<HTMLImageElement>(null);
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {
@@ -81,7 +83,7 @@ function Tile({ src, photo, alt, onOpen, download }: { src: string; photo: Photo
         className={loaded ? "loaded" : undefined}
         onLoad={() => setLoaded(true)}
       />
-      <a className="tile-dl" href={download} download onClick={(e) => e.stopPropagation()} aria-label={`Download ${alt}`} title="Download full resolution">
+      <a className="tile-dl" href={download} download onClick={(e) => e.stopPropagation()} aria-label={L.downloadAria(alt)} title={L.downloadFull}>
         <IconDown />
       </a>
     </figure>
@@ -90,7 +92,8 @@ function Tile({ src, photo, alt, onOpen, download }: { src: string; photo: Photo
 
 /* ---------- Galería ---------- */
 export default function Gallery({ gallery }: { gallery: G }) {
-  const { slug, sections } = gallery;
+  const { slug, sections, lang } = gallery;
+  const L = t(lang);
   const base = `/g/${slug}`;
   const total = sections.reduce((n, s) => n + s.photos.length, 0);
   const totalBytes = sections.reduce((n, s) => n + s.photos.reduce((m, p) => m + p.bytes, 0), 0);
@@ -123,9 +126,9 @@ export default function Gallery({ gallery }: { gallery: G }) {
       }));
       const blob = await buildZip(entries, (done) => setJob((j) => (j ? { ...j, done } : j)));
       saveBlob(blob, filename);
-      setToast("Your download has started.");
+      setToast(L.downloadStarted);
     } catch {
-      setToast("The download was interrupted. Please try again.");
+      setToast(L.downloadFailed);
     } finally {
       setJob(null);
       setTimeout(() => setToast(""), 4000);
@@ -135,7 +138,7 @@ export default function Gallery({ gallery }: { gallery: G }) {
   const all = useMemo(() => sections.flatMap((section) => section.photos.map((photo) => ({ section, photo }))), [sections]);
 
   return (
-    <>
+    <div lang={lang ?? "en"} style={{ display: "contents" }}>
       <header className="header">
         <a href="https://andreacapitanacci.com" className="monogram" aria-label="Andrea Capitanacci">AC</a>
         <span className="caps brand">Andrea Capitanacci · Visual Storyteller</span>
@@ -143,7 +146,7 @@ export default function Gallery({ gallery }: { gallery: G }) {
 
       <main>
         <section className="hero">
-          <p className="caps muted">Private Gallery</p>
+          <p className="caps muted">{L.privateGallery}</p>
           <h1 className="display">{gallery.client}</h1>
           <div className="rule" />
           <div className="hero-row">
@@ -151,24 +154,25 @@ export default function Gallery({ gallery }: { gallery: G }) {
               <div className="hero-meta caps">
                 <span>{gallery.occasion}</span>
                 <span>{gallery.date}</span>
-                <span>{total} photographs</span>
+                <span>{L.photographs(total)}</span>
               </div>
               <p className="hero-note">
-                Tap any photograph to view it full screen. Download a single image, a collection, or the complete gallery in full resolution.
+                {L.heroNote}
               </p>
             </div>
             <button
               className="btn"
               disabled={!!job}
-              onClick={() => downloadSet("all", "Complete gallery", all, `${gallery.client.replace(/\s+/g, "-")}_Andrea-Capitanacci.zip`, true)}
+              onClick={() => downloadSet("all", L.completeGallery, all, `${gallery.client.replace(/\s+/g, "-")}_Andrea-Capitanacci.zip`, true)}
             >
               <IconDown />
-              {job?.key === "all" ? `Preparing ${job.done} / ${job.total}` : `Download all · ${mb(totalBytes)}`}
+              {job?.key === "all" ? L.preparing(job.done, job.total) : L.downloadAll(mb(totalBytes))}
             </button>
           </div>
         </section>
 
-        <nav className="index caps" aria-label="Collections">
+        {sections.length > 1 && (
+        <nav className="index caps" aria-label={L.collections}>
           {sections.map((s) => (
             <a key={s.id} href={`#${s.id}`} className={active === s.id ? "on" : undefined}>
               {s.title}
@@ -176,6 +180,7 @@ export default function Gallery({ gallery }: { gallery: G }) {
             </a>
           ))}
         </nav>
+        )}
 
         {sections.map((s, si) => {
           const bytes = s.photos.reduce((m, p) => m + p.bytes, 0);
@@ -186,15 +191,15 @@ export default function Gallery({ gallery }: { gallery: G }) {
                   <p className="caps section-num">{pad(si + 1)}</p>
                   <h2 className="display">{s.title}</h2>
                   <div className="rule" />
-                  <p className="caps section-count">{s.photos.length} photographs</p>
+                  <p className="caps section-count">{L.photographs(s.photos.length)}</p>
                 </div>
                 <button
                   className="btn ghost"
                   disabled={!!job}
-                  onClick={() => downloadSet(s.id, s.title, s.photos.map((photo) => ({ section: s, photo })), `Izaguirre_${zipLabel(s.title)}.zip`, false)}
+                  onClick={() => downloadSet(s.id, s.title, s.photos.map((photo) => ({ section: s, photo })), `${gallery.filePrefix}_${zipLabel(s.title)}.zip`, false)}
                 >
                   <IconDown />
-                  {job?.key === s.id ? `Preparing ${job.done} / ${job.total}` : `Download collection · ${mb(bytes)}`}
+                  {job?.key === s.id ? L.preparing(job.done, job.total) : L.downloadCollection(mb(bytes))}
                 </button>
               </div>
               <div className="grid">
@@ -203,9 +208,10 @@ export default function Gallery({ gallery }: { gallery: G }) {
                     key={p.name}
                     src={`${base}/grid/${p.name}.webp`}
                     photo={p}
-                    alt={`${s.title}, photograph ${i + 1}`}
+                    alt={L.photoAlt(s.title, i + 1)}
                     download={full(p)}
                     onOpen={() => setView({ s: si, i })}
+                    lang={lang}
                   />
                 ))}
               </div>
@@ -217,7 +223,7 @@ export default function Gallery({ gallery }: { gallery: G }) {
       <footer className="footer">
         <div>
           <div className="monogram">AC</div>
-          <p className="serif muted" style={{ fontSize: 18, marginTop: 10 }}>Photography by Andrea Capitanacci</p>
+          <p className="serif muted" style={{ fontSize: 18, marginTop: 10 }}>{L.photographyBy}</p>
         </div>
         <div className="footer-links caps">
           <a href="https://andreacapitanacci.com">andreacapitanacci.com</a>
@@ -226,17 +232,18 @@ export default function Gallery({ gallery }: { gallery: G }) {
         </div>
       </footer>
 
-      {view && <Lightbox sections={sections} base={base} start={view} onClose={() => setView(null)} full={full} />}
-      {job && <div className="toast">Preparing {job.label} · {job.done} of {job.total}</div>}
+      {view && <Lightbox sections={sections} base={base} start={view} onClose={() => setView(null)} full={full} lang={lang} />}
+      {job && <div className="toast">{L.preparingToast(job.label, job.done, job.total)}</div>}
       {!job && toast && <div className="toast">{toast}</div>}
-    </>
+    </div>
   );
 }
 
 /* ---------- Visor a pantalla completa ---------- */
 function Lightbox({
-  sections, base, start, onClose, full,
-}: { sections: Section[]; base: string; start: { s: number; i: number }; onClose: () => void; full: (p: Photo) => string }) {
+  sections, base, start, onClose, full, lang,
+}: { sections: Section[]; base: string; start: { s: number; i: number }; onClose: () => void; full: (p: Photo) => string; lang?: Lang }) {
+  const L = t(lang);
   const [pos, setPos] = useState(start);
   const section = sections[pos.s];
   const photo = section.photos[pos.i];
@@ -273,7 +280,7 @@ function Lightbox({
     <div className="lb" role="dialog" aria-modal="true" aria-label={section.title}>
       <div className="lb-top">
         <span className="caps">{section.title} · {pos.i + 1} / {n}</span>
-        <button className="icon-btn" onClick={onClose} aria-label="Close"><IconClose /></button>
+        <button className="icon-btn" onClick={onClose} aria-label={L.close}><IconClose /></button>
       </div>
       <div
         className="lb-stage"
@@ -286,17 +293,17 @@ function Lightbox({
           touch.current = null;
         }}
       >
-        <img key={photo.name} src={`${base}/view/${photo.name}.webp`} width={photo.w} height={photo.h} alt={`${section.title}, photograph ${pos.i + 1}`} draggable={false} />
+        <img key={photo.name} src={`${base}/view/${photo.name}.webp`} width={photo.w} height={photo.h} alt={L.photoAlt(section.title, pos.i + 1)} draggable={false} />
         {n > 1 && (
           <>
-            <button className="lb-nav lb-prev" onClick={() => go(-1)} aria-label="Previous"><IconArrow dir="l" /></button>
-            <button className="lb-nav lb-next" onClick={() => go(1)} aria-label="Next"><IconArrow dir="r" /></button>
+            <button className="lb-nav lb-prev" onClick={() => go(-1)} aria-label={L.previous}><IconArrow dir="l" /></button>
+            <button className="lb-nav lb-next" onClick={() => go(1)} aria-label={L.next}><IconArrow dir="r" /></button>
           </>
         )}
       </div>
       <div className="lb-bottom">
         <span className="caps muted" style={{ fontSize: 11 }}>{photo.w} × {photo.h} px</span>
-        <a className="btn" href={full(photo)} download><IconDown />Download</a>
+        <a className="btn" href={full(photo)} download><IconDown />{L.download}</a>
       </div>
     </div>
   );

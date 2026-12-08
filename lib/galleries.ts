@@ -1,4 +1,6 @@
 import izaguirre from "./izaguirre.json";
+import alanLety from "./alan-lety.json";
+import type { Lang } from "./i18n";
 
 export type Photo = { name: string; w: number; h: number; bytes: number };
 export type Section = { id: string; title: string; photos: Photo[] };
@@ -9,6 +11,10 @@ export type Gallery = {
   date: string;
   /** Nombre de la variable de entorno que guarda la clave de esta galería. */
   passwordEnv: string;
+  /** Idioma de la interfaz. Por defecto inglés. */
+  lang?: Lang;
+  /** Prefijo de los ZIP por colección (p. ej. "Izaguirre" → Izaguirre_Studio-Black.zip). */
+  filePrefix: string;
   sections: Section[];
 };
 
@@ -25,7 +31,18 @@ export const GALLERIES: Record<string, Gallery> = {
     occasion: "Brand Photoshoot",
     date: "October 2026",
     passwordEnv: "GALLERY_PASSWORD_IZAGUIRRE",
+    filePrefix: "Izaguirre",
     sections: izaguirre.sections,
+  },
+  "alan-lety": {
+    slug: "alan-lety",
+    client: "Alan y Lety",
+    occasion: "Sesión navideña",
+    date: "Diciembre 2026",
+    passwordEnv: "GALLERY_PASSWORD_ALAN_LETY",
+    lang: "es",
+    filePrefix: "Alan-y-Lety",
+    sections: alanLety.sections,
   },
 };
 

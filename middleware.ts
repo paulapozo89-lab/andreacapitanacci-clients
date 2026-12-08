@@ -4,6 +4,7 @@ import { cookieName, isAuthorized } from "@/lib/auth";
 // Mapa slug → variable de la clave. Se duplica aquí para no cargar los JSON de fotos en el Edge.
 const PASSWORD_ENV: Record<string, string> = {
   izaguirre: "GALLERY_PASSWORD_IZAGUIRRE",
+  "alan-lety": "GALLERY_PASSWORD_ALAN_LETY",
 };
 
 /** Ningún archivo de /g/<slug>/ se entrega sin la cookie de acceso de esa galería. */
