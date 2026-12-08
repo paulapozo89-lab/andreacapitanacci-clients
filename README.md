@@ -21,3 +21,4 @@ Proyecto independiente del sitio principal (`andreacapitanacci`): cambios aquí 
 |---|---|---|---|
 | Izaguirre Law Firm | /izaguirre | 48 | Nov 2026 |
 | Alan y Lety · Sesión navideña | /alan-lety | 25 | Dic 2026 |
+| Cayetana · Fiesta de cumpleaños | /cumple-cayetana | 94 | Dic 2026 |

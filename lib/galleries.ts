@@ -1,5 +1,6 @@
 import izaguirre from "./izaguirre.json";
 import alanLety from "./alan-lety.json";
+import cumpleCayetana from "./cumple-cayetana.json";
 import type { Lang } from "./i18n";
 
 export type Photo = { name: string; w: number; h: number; bytes: number };
@@ -43,6 +44,16 @@ export const GALLERIES: Record<string, Gallery> = {
     lang: "es",
     filePrefix: "Alan-y-Lety",
     sections: alanLety.sections,
+  },
+  "cumple-cayetana": {
+    slug: "cumple-cayetana",
+    client: "Cayetana",
+    occasion: "Fiesta de cumpleaños",
+    date: "Noviembre 2026",
+    passwordEnv: "GALLERY_PASSWORD_CUMPLE_CAYETANA",
+    lang: "es",
+    filePrefix: "Cumple-Cayetana",
+    sections: cumpleCayetana.sections,
   },
 };
 

@@ -5,6 +5,7 @@ import { cookieName, isAuthorized } from "@/lib/auth";
 const PASSWORD_ENV: Record<string, string> = {
   izaguirre: "GALLERY_PASSWORD_IZAGUIRRE",
   "alan-lety": "GALLERY_PASSWORD_ALAN_LETY",
+  "cumple-cayetana": "GALLERY_PASSWORD_CUMPLE_CAYETANA",
 };
 
 /** Ningún archivo de /g/<slug>/ se entrega sin la cookie de acceso de esa galería. */
